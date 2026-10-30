@@ -100,7 +100,10 @@ class ControlFormHandler(form_handler.FormHandler):
             self.assemblers.clear()
             for i in range(len(bcs)):
                 assembler = _utils.Assembler(
-                    self.modified_scalar_product[i], derivatives[i], bcs[i]
+                    self.modified_scalar_product[i],
+                    derivatives[i],
+                    bcs[i],
+                    symmetric_elimination=True,
                 )
                 self.assemblers.append(assembler)
         except (AssertionError, ValueError):
@@ -168,6 +171,7 @@ class ControlFormHandler(form_handler.FormHandler):
                 derivatives[i],
                 bcs[i],
                 form_compiler_parameters={"quadrature_degree": estimated_degree},
+                symmetric_elimination=True,
             )
             assemblers.append(assembler)
 

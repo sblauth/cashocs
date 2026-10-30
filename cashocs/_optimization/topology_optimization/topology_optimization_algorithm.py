@@ -182,7 +182,10 @@ class TopologyOptimizationAlgorithm(optimization_algorithms.OptimizationAlgorith
         rhs = self.topological_derivative_vertex * test * dx
         try:
             self.assembler = _utils.Assembler(
-                modified_scalar_product[0], rhs, self.form_handler.control_bcs_list[0]
+                modified_scalar_product[0],
+                rhs,
+                self.form_handler.control_bcs_list[0],
+                symmetric_elimination=True,
             )
         except (AssertionError, ValueError):
             estimated_degree = np.maximum(
@@ -196,6 +199,7 @@ class TopologyOptimizationAlgorithm(optimization_algorithms.OptimizationAlgorith
                 rhs,
                 self.form_handler.control_bcs_list[0],
                 form_compiler_parameters={"quadrature_degree": estimated_degree},
+                symmetric_elimination=True,
             )
 
         self.fenics_matrix = fenics.PETScMatrix(self.db.geometry_db.mpi_comm)

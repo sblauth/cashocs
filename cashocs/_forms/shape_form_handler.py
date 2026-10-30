@@ -390,7 +390,10 @@ class ShapeFormHandler(form_handler.FormHandler):
         if not self.degree_estimation:
             try:
                 assembler = _utils.Assembler(
-                    modified_scalar_product, shape_derivative, bcs
+                    modified_scalar_product,
+                    shape_derivative,
+                    bcs,
+                    symmetric_elimination=True,
                 )
             except (AssertionError, ValueError):
                 assembler = self._setup_assembler_failsafe(
@@ -446,6 +449,7 @@ class ShapeFormHandler(form_handler.FormHandler):
             shape_derivative,
             bcs,
             form_compiler_parameters={"quadrature_degree": estimated_degree},
+            symmetric_elimination=True,
         )
 
         return assembler
