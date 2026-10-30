@@ -107,6 +107,9 @@ CONFIG_SCHEME: dict[str, dict[str, dict[str, Any]]] = {
         "use_adjoint_linearizations": {
             "type": "bool",
         },
+        "use_symmetric_bcs_elimination": {
+            "type": "bool",
+        },
     },
     "OptimizationRoutine": {
         "algorithm": {
@@ -559,6 +562,7 @@ DEFAULT_CONFIG = {
         "picard_verbose": False,
         "backend": "cashocs",
         "use_adjoint_linearizations": False,
+        "use_symmetric_bcs_elimination": True,
     },
     "OptimizationRoutine": {
         "algorithm": "none",
