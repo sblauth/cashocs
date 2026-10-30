@@ -827,9 +827,15 @@ class Assembler:
         """
         self.lhs_form = lhs_form
         self.rhs_form = rhs_form
-        self.bcs = bcs
         self.form_compiler_parameters = form_compiler_parameters
         self._symmetric_elimination = symmetric_elimination
+
+        if bcs is None:
+            self.bcs: list[fenics.DirichletBC] = []
+        elif isinstance(bcs, fenics.DirichletBC):
+            self.bcs = [bcs]
+        else:
+            self.bcs = bcs
 
         self._keep_diagonal = True
         self.assembler = self._setup()
