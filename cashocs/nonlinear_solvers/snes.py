@@ -130,10 +130,9 @@ class SNESSolver:
             0
         ]
 
-        self.assembler = fenics.SystemAssembler(
+        self.assembler = _utils.Assembler(
             self.derivative, self.nonlinear_form, self.bcs
         )
-        self.assembler.keep_diagonal = True
 
         if A_tensor is not None:
             self.A_petsc = A_tensor.mat()  # pylint: disable=invalid-name
@@ -146,20 +145,19 @@ class SNESSolver:
             self.residual_petsc = fenics.PETScVector(self.comm).vec()
 
         if self.preconditioner_form is not None:
-            self.assembler_pc = fenics.SystemAssembler(
+            self.assembler_pc = _utils.Assembler(
                 self.preconditioner_form, self.nonlinear_form, self.bcs
             )
-            self.assembler_pc.keep_diagonal = True
             self.P_petsc = fenics.PETScMatrix(  # pylint: disable=invalid-name
                 self.comm
             ).mat()
         else:
             self.P_petsc = None
 
-        self.assembler_shift: fenics.SystemAssembler | None = None
+        self.assembler_shift: _utils.Assembler | None = None
         self.residual_shift: fenics.PETScVector | None = None
         if self.shift is not None:
-            self.assembler_shift = fenics.SystemAssembler(
+            self.assembler_shift = _utils.Assembler(
                 self.derivative, self.shift, self.bcs
             )
             self.residual_shift = fenics.PETScVector(self.comm)

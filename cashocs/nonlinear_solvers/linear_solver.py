@@ -70,8 +70,7 @@ def linear_solve(
     )[0]
     rhs_form = -ufl.replace(linear_form, {u: fenics.Constant(np.zeros(u.ufl_shape))})
 
-    assembler = fenics.SystemAssembler(lhs_form, rhs_form, bcs)
-    assembler.keep_diagonal = True
+    assembler = _utils.Assembler(lhs_form, rhs_form, bcs)
 
     comm = u.function_space().mesh().mpi_comm()
     A_fenics = A_tensor or fenics.PETScMatrix(comm)  # pylint: disable=invalid-name
@@ -89,8 +88,7 @@ def linear_solve(
             preconditioner_form = fenics.derivative(preconditioner_form, u)
 
         P_fenics = fenics.PETScMatrix(comm)  # pylint: disable=invalid-name
-        assembler_p = fenics.SystemAssembler(preconditioner_form, rhs_form, bcs)
-        assembler_p.keep_diagonal = True
+        assembler_p = _utils.Assembler(preconditioner_form, rhs_form, bcs)
 
         assembler_p.assemble(P_fenics)
         P_matrix = fenics.as_backend_type(  # pylint: disable=invalid-name

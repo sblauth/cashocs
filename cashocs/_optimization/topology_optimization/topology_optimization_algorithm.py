@@ -181,7 +181,7 @@ class TopologyOptimizationAlgorithm(optimization_algorithms.OptimizationAlgorith
         dx = self._generate_measure()
         rhs = self.topological_derivative_vertex * test * dx
         try:
-            self.assembler = fenics.SystemAssembler(
+            self.assembler = _utils.Assembler(
                 modified_scalar_product[0], rhs, self.form_handler.control_bcs_list[0]
             )
         except (AssertionError, ValueError):
@@ -191,7 +191,7 @@ class TopologyOptimizationAlgorithm(optimization_algorithms.OptimizationAlgorith
                 ),
                 ufl_algorithms.estimate_total_polynomial_degree(rhs),
             )
-            self.assembler = fenics.SystemAssembler(
+            self.assembler = _utils.Assembler(
                 modified_scalar_product[0],
                 rhs,
                 self.form_handler.control_bcs_list[0],

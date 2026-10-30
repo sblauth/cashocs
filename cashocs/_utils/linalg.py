@@ -807,3 +807,79 @@ def l2_projection(
     assemble_and_solve_linear(lhs, rhs, res, bcs=bcs, ksp_options=ksp_options)
 
     return res
+
+
+class Assembler:
+    """A custom assembler for cashocs, wraps FEniCS assembly.
+
+    This is done to support symmetric and nonsymmetric elimination of Dirichlet BCs.
+
+    """
+
+    def __init__(
+        self,
+        lhs_form: ufl.Form,
+        rhs_form: ufl.Form,
+        bcs: list[fenics.DirichletBC] | fenics.DirichletBC | None = None,
+        form_compiler_parameters: dict | None = None,
+        symmetric_elimination: bool = True,
+    ) -> None:
+        """Initializes self.
+
+        Args:
+            lhs_form: The left-hand side of the system to be assembled.
+            rhs_form: The right-hand side of the system to be assembled.
+            bcs: The strong boundary conditions for the system. Defaults to None.
+            form_compiler_parameters: Parameters for the from compiler which should be
+                used. Defaults to None.
+            symmetric_elimination: Whether or not to use symmetric elimination of
+                strong Dirichlet boundary conditions. Defaults to True.
+
+        """
+        self.lhs_form = lhs_form
+        self.rhs_form = rhs_form
+        self.bcs = bcs
+        self.form_compiler_parameters = form_compiler_parameters
+        self._symmetric_elimination = symmetric_elimination
+
+        self.assembler = self._setup()
+        self._keep_diagonal = True
+
+    @property
+    def keep_diagonal(self) -> bool:
+        return self._keep_diagonal
+
+    @keep_diagonal.setter
+    def keep_diagonal(self, value: bool) -> None:
+        self._keep_diagonal = value
+        self.assembler.keep_diagonal = value
+
+    def _setup(self) -> fenics.Assembler:
+        if self._symmetric_elimination:
+            assembler = fenics.SystemAssembler(
+                self.lhs_form, self.rhs_form, self.bcs, self.form_compiler_parameters
+            )
+            assembler.keep_diagonal = self.keep_diagonal
+        else:
+            assembler = None
+
+        return assembler
+
+    def assemble(self, *args: fenics.PETScMatrix | fenics.PETScVector) -> None:
+        """Assembles the corresponding forms into the arguments provided.
+
+        Inputs can be:
+
+        - A single matrix A, into which the left-hand side is assembled.
+        - A single vector b, into which the right-hand side is assembled.
+        - Two vectors b, x: The right-hand side is assembled into b ...
+        - A matrix A and vector b, where the left- and right-hand sides are assembled
+          into.
+        - A matrix A, vector b, and vector x: The left-hand side is assembled into A,
+          the right-hand side into b ...
+
+        """
+        if self._symmetric_elimination:
+            self.assembler.assemble(*args)
+        else:
+            raise _exceptions.CashocsException("This is not yet implemented.")

@@ -50,6 +50,7 @@ from cashocs._utils.interpolations import interpolate_by_volume
 from cashocs._utils.interpolations import interpolate_levelset_function_to_cells
 from cashocs._utils.linalg import assemble_and_solve_linear
 from cashocs._utils.linalg import assemble_petsc_system
+from cashocs._utils.linalg import Assembler
 from cashocs._utils.linalg import compute_equation_residuals
 from cashocs._utils.linalg import Interpolator
 from cashocs._utils.linalg import l2_projection
@@ -84,6 +85,7 @@ __all__ = [
     "interpolate_levelset_function_to_cells",
     "assemble_and_solve_linear",
     "assemble_petsc_system",
+    "Assembler",
     "Interpolator",
     "l2_projection",
     "setup_petsc_options",

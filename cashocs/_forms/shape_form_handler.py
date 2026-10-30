@@ -242,8 +242,8 @@ class ShapeFormHandler(form_handler.FormHandler):
     fe_shape_derivative_vector: fenics.PETScVector
     shape_derivative: ufl.Form
     fixed_indices: list[int]
-    assembler: fenics.SystemAssembler
-    assembler_extension: fenics.SystemAssembler
+    assembler: _utils.Assembler
+    assembler_extension: _utils.Assembler
     scalar_product_matrix: fenics.PETScMatrix
     modified_scalar_product: ufl.Form
 
@@ -375,7 +375,7 @@ class ShapeFormHandler(form_handler.FormHandler):
         scalar_product: ufl.Form,
         shape_derivative: ufl.Form,
         bcs: list[fenics.DirichletBC] | None,
-    ) -> tuple[ufl.Form, fenics.SystemAssembler]:
+    ) -> tuple[ufl.Form, _utils.Assembler]:
         """Sets up the assembler for assembling the shape gradient projection.
 
         Args:
@@ -389,10 +389,9 @@ class ShapeFormHandler(form_handler.FormHandler):
         )[0]
         if not self.degree_estimation:
             try:
-                assembler = fenics.SystemAssembler(
+                assembler = _utils.Assembler(
                     modified_scalar_product, shape_derivative, bcs
                 )
-                assembler.keep_diagonal = True
             except (AssertionError, ValueError):
                 assembler = self._setup_assembler_failsafe(
                     modified_scalar_product, shape_derivative, bcs
@@ -409,7 +408,7 @@ class ShapeFormHandler(form_handler.FormHandler):
         modified_scalar_product: ufl.Form,
         shape_derivative: ufl.Form,
         bcs: list[fenics.DirichletBC] | None,
-    ) -> fenics.SystemAssembler:
+    ) -> _utils.Assembler:
         """Set up the assembler in a fail-safe manner.
 
         Args:
@@ -442,14 +441,12 @@ class ShapeFormHandler(form_handler.FormHandler):
                     "Please provide this using fenics.parameters."
                 )
 
-        assembler = fenics.SystemAssembler(
+        assembler = _utils.Assembler(
             modified_scalar_product,
             shape_derivative,
             bcs,
             form_compiler_parameters={"quadrature_degree": estimated_degree},
         )
-
-        assembler.keep_diagonal = True
 
         return assembler
 

@@ -73,7 +73,7 @@ class ControlFormHandler(form_handler.FormHandler):
         self._compute_gradient_equations()
 
         self.modified_scalar_product: list[ufl.Form] | None = None
-        self.assemblers: list[fenics.SystemAssembler] = []
+        self.assemblers: list[_utils.Assembler] = []
         self.riesz_projection_matrices: list[PETSc.Mat] = []
         self.setup_assemblers(
             self.riesz_scalar_products, self.gradient_forms_rhs, self.control_bcs_list
@@ -99,12 +99,9 @@ class ControlFormHandler(form_handler.FormHandler):
         try:
             self.assemblers.clear()
             for i in range(len(bcs)):
-                assembler = fenics.SystemAssembler(
-                    self.modified_scalar_product[i],
-                    derivatives[i],
-                    bcs[i],
+                assembler = _utils.Assembler(
+                    self.modified_scalar_product[i], derivatives[i], bcs[i]
                 )
-                assembler.keep_diagonal = True
                 self.assemblers.append(assembler)
         except (AssertionError, ValueError):
             self.assemblers = self._setup_assembler_failsafe(
@@ -137,7 +134,7 @@ class ControlFormHandler(form_handler.FormHandler):
         modified_scalar_product: list[ufl.Form],
         derivatives: list[ufl.Form],
         bcs: list[list[fenics.DirichletBC]] | list[None],
-    ) -> list[fenics.SystemAssembler]:
+    ) -> list[_utils.Assembler]:
         assemblers = []
         for i in range(len(self.riesz_scalar_products)):
             try:
@@ -166,13 +163,12 @@ class ControlFormHandler(form_handler.FormHandler):
                         "Please provide this using fenics.parameters."
                     )
 
-            assembler = fenics.SystemAssembler(
+            assembler = _utils.Assembler(
                 modified_scalar_product[i],
                 derivatives[i],
                 bcs[i],
                 form_compiler_parameters={"quadrature_degree": estimated_degree},
             )
-            assembler.keep_diagonal = True
             assemblers.append(assembler)
 
         return assemblers
