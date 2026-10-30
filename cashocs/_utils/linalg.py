@@ -877,4 +877,55 @@ class Assembler:
         if self._symmetric_elimination:
             self.assembler.assemble(*args)
         else:
-            raise _exceptions.CashocsException("This is not yet implemented.")
+            self._assemble_nonsymmetric(*args)
+
+    def _assemble_nonsymmetric(
+        self, *args: fenics.PETScMatrix | fenics.PETScVector
+    ) -> None:
+        if len(args) == 1:
+            if isinstance(args[0], fenics.PETScMatrix):
+                self._assemble_matrix(args[0])
+            elif isinstance(args[0], fenics.PETScVector):
+                self._assemble_vector(args[0])
+            else:
+                raise _exceptions.InputError(
+                    "Assembler.assemble",
+                    "*args",
+                    "If only one argument to assemble is given, "
+                    "it must be either a matrix or a vector.",
+                )
+        elif len(args) == 2:
+            if isinstance(args[0], fenics.PETScMatrix) and isinstance(
+                args[1], fenics.PETScVector
+            ):
+                self._assemble_matrix(args[0])
+                self._assemble_vector(args[1])
+            elif isinstance(args[0], fenics.PETScVector) and isinstance(
+                args[1], fenics.PETScVector
+            ):
+                self._assemble_vector(args[0])
+        elif len(args) == 3:
+            self._assemble_matrix(args[0])
+            self._assemble_vector(args[1])
+
+        self._apply_bcs(*args)
+
+    def _assemble_matrix(self, tensor: fenics.PETScMatrix) -> None:
+        fenics.assemble(
+            self.lhs_form,
+            tensor=tensor,
+            form_compiler_parameters=self.form_compiler_parameters,
+            keep_diagonal=self.keep_diagonal,
+        )
+
+    def _assemble_vector(self, vector: fenics.PETScVector) -> None:
+        fenics.assemble(
+            self.rhs_form,
+            tensor=vector,
+            form_compiler_parameters=self.form_compiler_parameters,
+            keep_diagonal=self.keep_diagonal,
+        )
+
+    def _apply_bcs(self, *args: fenics.PETScMatrix | fenics.PETScVector) -> None:
+        for bc in self.bcs:
+            bc.apply(*args)
