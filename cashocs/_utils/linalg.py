@@ -146,14 +146,8 @@ def assemble_petsc_system(
         b_tensor = fenics.PETScVector(comm)
 
     try:
-        fenics.assemble_system(
-            mod_lhs_form,
-            rhs_form,
-            bcs,
-            keep_diagonal=True,
-            A_tensor=A_tensor,
-            b_tensor=b_tensor,
-        )
+        assembler = Assembler(mod_lhs_form, rhs_form, bcs)
+        assembler.assemble(A_tensor, b_tensor)
 
     except ValueError as value_exception:
         raise _exceptions.CashocsException(
@@ -169,14 +163,9 @@ def assemble_petsc_system(
     if preconditioner_form is not None:
         P_tensor = fenics.PETScMatrix()  # pylint: disable=invalid-name
         c_tensor = fenics.PETScVector()
-        fenics.assemble_system(
-            preconditioner_form,
-            rhs_form,
-            bcs,
-            keep_diagonal=True,
-            A_tensor=P_tensor,
-            b_tensor=c_tensor,
-        )
+
+        assembler = Assembler(preconditioner_form, rhs_form, bcs)
+        assembler.assemble(P_tensor, c_tensor)
         P_tensor.ident_zeros()
         P = P_tensor.mat()  # pylint: disable=invalid-name
     else:
@@ -842,8 +831,8 @@ class Assembler:
         self.form_compiler_parameters = form_compiler_parameters
         self._symmetric_elimination = symmetric_elimination
 
-        self.assembler = self._setup()
         self._keep_diagonal = True
+        self.assembler = self._setup()
 
     @property
     def keep_diagonal(self) -> bool:
@@ -859,7 +848,7 @@ class Assembler:
             assembler = fenics.SystemAssembler(
                 self.lhs_form, self.rhs_form, self.bcs, self.form_compiler_parameters
             )
-            assembler.keep_diagonal = self.keep_diagonal
+            assembler.keep_diagonal = self._keep_diagonal
         else:
             assembler = None
 

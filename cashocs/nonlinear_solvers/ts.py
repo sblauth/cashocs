@@ -248,9 +248,8 @@ class TSPseudoSolver:
 
         form = _utils.summation(form_list)
         zero_form = ufl.inner(fenics.Constant(np.zeros(test.ufl_shape)), test) * dx
-        fenics.assemble_system(
-            form, zero_form, self.bcs, A_tensor=self.mass_matrix_fenics
-        )
+        assembler = _utils.Assembler(form, zero_form, self.bcs)
+        assembler.assemble(self.mass_matrix_fenics)
 
         self.M_petsc = self.mass_matrix_petsc.copy()  # pylint: disable=invalid-name,
 
