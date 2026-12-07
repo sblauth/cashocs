@@ -10,7 +10,7 @@ repos:
       - id: isort
 
   - repo: https://github.com/PyCQA/pylint
-    rev: v4.1.5
+    rev: v4.2.0b1
     hooks:
       - id: pylint
         files: cashocs/
