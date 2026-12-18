@@ -6,8 +6,8 @@ here as they add new functionality or might change the API. For a documentation
 of the maintenance releases, please take a look at
 `<https://github.com/sblauth/cashocs/releases>`_.
 
-2.12.0 (in development)
------------------------
+2.12.0 (December 18, 2026)
+--------------------------
 
 * Update the logging so that both cashocs' name and the log level are shown
 
