@@ -6,6 +6,11 @@ here as they add new functionality or might change the API. For a documentation
 of the maintenance releases, please take a look at
 `<https://github.com/sblauth/cashocs/releases>`_.
 
+2.13.0 (in progress)
+--------------------
+
+
+
 2.12.0 (December 18, 2026)
 --------------------------
 
