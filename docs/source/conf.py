@@ -38,7 +38,7 @@ document_demos.process()
 project = "cashocs"
 copyright = "2020-2026, Fraunhofer ITWM and Sebastian Blauth"
 author = "Sebastian Blauth"
-release = "2.12.0-dev"
+release = "2.12.0"
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
