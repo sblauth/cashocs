@@ -5,5 +5,5 @@ sphinx-copybutton==0.5.2
 sphinx-design==0.8.0
 sphinx-favicon==1.1.0
 jupytext==1.19.8
-myst-parser==5.2.0
+myst-parser==5.2.1
 typing_extensions
